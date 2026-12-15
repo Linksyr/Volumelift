@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1220">
+  <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%239df8cc'/%3E%3Cpath d='M12 40l10-10 10 10 14-18 10 10' fill='none' stroke='%23123d38' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 50h40' stroke='%23123d38' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="mobile-web-app-capable" content="yes">
 <title>VolumeLift · Workout Tracker</title>
 <style>
 :root{color-scheme:dark;--bg:#0c1220;--panel:#131c2d;--panel2:#192438;--line:#29364b;--text:#f0f5ff;--muted:#9babc1;--sub:#6e819e;--mint:#9df8cc;--blue:#a2bafd;--amber:#ffd38a;--red:#ff9c9f;--radius:23px}
@@ -674,6 +677,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.modal){ui.modal=
 // Save migrated v1 state after initialization; this also creates the native mirror.
 save();render();
 })();
+</script>
+  <script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
