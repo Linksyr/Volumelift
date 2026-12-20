@@ -1,29 +1,33 @@
-const CACHE_NAME = 'volumelift-v4-1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest'];
-
+/* VolumeLift static app shell only. Workout data remains in the browser. */
+const CACHE_NAME = 'volumelift-web-v4-4-github-pages-v1';
+const ASSETS = ['./index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const HOME = new URL('./index.html', self.registration.scope).href;
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil(caches.keys().then(names => Promise.all(names
+    .filter(name => name.startsWith('volumelift-web-') && name !== CACHE_NAME)
+    .map(name => caches.delete(name)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request)
-      .then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+  const target = new URL(event.request.url);
+  if (target.origin !== self.location.origin || !target.href.startsWith(self.registration.scope)) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request);
+        if (response.ok) {
+          const copy = response.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(HOME, copy)));
+        }
         return response;
-      })
-      .catch(() => caches.match(event.request))
-  );
+      } catch (_) {
+        return (await caches.match(HOME)) || Response.error();
+      }
+    })());
+  } else {
+    event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
+  }
 });
